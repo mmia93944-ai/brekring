@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="b2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0A1F3F"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#b2)"/>
+  <text x="400" y="190" text-anchor="middle" fill="#E63946" font-family="sans-serif" font-size="52" font-weight="900">SPAR NIGHT</text>
+  <text x="400" y="250" text-anchor="middle" fill="#F1C40F" font-family="sans-serif" font-size="26">>=B@>;L " "5E=8:0 " 57>?0A=>ABL</text>
+</svg>
