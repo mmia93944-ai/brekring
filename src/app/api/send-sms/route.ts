@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const twilio = require('twilio');
+import twilio from 'twilio';
 
 /**
  * API маршрут для отправки SMS через Twilio
