@@ -92,6 +92,56 @@ export type RegistrationApplication = {
   createdAt: string;
 };
 
+// ========== УЧАСТНИКИ И ПАРЫ ==========
+
+export type AgeCategory = '9-13' | '14-16' | '17-18' | '19-50';
+
+/** Участник турнира */
+export type Participant = {
+  id: string;
+  full_name: string;
+  age: number;
+  weight_kg: number;
+  fights_count: number;
+  club_name: string;
+  category: AgeCategory;
+  event_id: string;
+  created_at: string;
+  updated_at?: string;
+};
+
+export type PairStatus = 'pending' | 'in_ring' | 'finished';
+
+/** Пара участников */
+export type Pair = {
+  id: string;
+  event_id: string;
+  fighter1_id: string;
+  fighter2_id: string;
+  fighter1: Participant;
+  fighter2: Participant;
+  status: PairStatus;
+  result?: 'fighter1' | 'fighter2' | 'draw' | null;
+  result_notes?: string;
+  created_at: string;
+  updated_at?: string;
+};
+
+/** Результат боя */
+export type FightResult = {
+  id: string;
+  pair_id: string;
+  event_id: string;
+  winner_id: string;
+  way_of_victory: WayOfVictory;
+  round?: number;
+  time_in_round?: number;
+  notes?: string;
+  recorded_at: string;
+};
+
+// ========== СОБЫТИЕ ==========
+
 /** Событие — только открытый ринг */
 export type OpenRingEvent = {
   id: string;
