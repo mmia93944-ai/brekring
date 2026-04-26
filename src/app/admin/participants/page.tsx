@@ -133,7 +133,7 @@ export default function AdminParticipantsPage() {
         {/* Статистика по категориям */}
         {participants.length > 0 && (
           <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-            {['9-13', '14-16', '17-18', '19-50'].map((category) => {
+            {['9-10', '14-15', '17-18', '18+'].map((category) => {
               const count = participants.filter((p) => p.category === category as any).length;
               return (
                 <Card key={category} className="p-4 text-center">

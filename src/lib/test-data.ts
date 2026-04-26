@@ -1,7 +1,7 @@
 // Тестовые данные для демонстрации системы
 
 export const testParticipants = [
-  // Категория 14-16 лет
+  // Категория 14-15 лет
   {
     id: 'p1',
     full_name: 'Иван Петров',
@@ -9,7 +9,7 @@ export const testParticipants = [
     weight_kg: 52.5,
     fights_count: 3,
     club_name: 'Спарта',
-    category: '14-16' as const,
+    category: '14-15' as const,
   },
   {
     id: 'p2',
@@ -18,7 +18,7 @@ export const testParticipants = [
     weight_kg: 53.0,
     fights_count: 2,
     club_name: 'Олимп',
-    category: '14-16' as const,
+    category: '15-16' as const,
   },
   {
     id: 'p3',
@@ -27,7 +27,7 @@ export const testParticipants = [
     weight_kg: 54.0,
     fights_count: 4,
     club_name: 'Динамо',
-    category: '14-16' as const,
+    category: '16-17' as const,
   },
   {
     id: 'p4',
@@ -36,7 +36,7 @@ export const testParticipants = [
     weight_kg: 51.5,
     fights_count: 2,
     club_name: 'Звезда',
-    category: '14-16' as const,
+    category: '14-15' as const,
   },
 
   // Категория 17-18 лет
@@ -56,7 +56,7 @@ export const testParticipants = [
     weight_kg: 70.5,
     fights_count: 7,
     club_name: 'Олимп',
-    category: '17-18' as const,
+    category: '18+' as const,
   },
   {
     id: 'p7',
@@ -68,7 +68,7 @@ export const testParticipants = [
     category: '17-18' as const,
   },
 
-  // Категория 19-50 лет
+  // Категория 18+ лет
   {
     id: 'p8',
     full_name: 'Олег Смирнов',
@@ -76,7 +76,7 @@ export const testParticipants = [
     weight_kg: 80.0,
     fights_count: 15,
     club_name: 'Спарта',
-    category: '19-50' as const,
+    category: '18+' as const,
   },
   {
     id: 'p9',
@@ -85,7 +85,7 @@ export const testParticipants = [
     weight_kg: 81.0,
     fights_count: 12,
     club_name: 'Олимп',
-    category: '19-50' as const,
+    category: '18+' as const,
   },
 ];
 

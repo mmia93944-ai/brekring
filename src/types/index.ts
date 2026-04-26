@@ -94,7 +94,7 @@ export type RegistrationApplication = {
 
 // ========== УЧАСТНИКИ И ПАРЫ ==========
 
-export type AgeCategory = '9-13' | '14-16' | '17-18' | '19-50';
+export type AgeCategory = '9-10' | '10-11' | '11-12' | '12-13' | '13-14' | '14-15' | '15-16' | '16-17' | '17-18' | '18+';
 
 /** Участник турнира */
 export type Participant = {
