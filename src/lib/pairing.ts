@@ -5,24 +5,77 @@ import { haveFoughtBefore } from "@/lib/fight-history";
 const MAX_WEIGHT_DIFF_KG = 3;
 const MAX_FIGHTS_DIFF = 5;
 
-export type AgeCategoryId = "9-10" | "10-11" | "11-12" | "12-13" | "13-14" | "14-15" | "15-16" | "16-17" | "17-18" | "18+";
+// Минимальный возраст для участия
+const MIN_AGE = 9;
+// Максимальный возраст для участия
+const MAX_AGE = 50;
 
-/** Возрастная категория для подбора пар; вне диапазонов — null
- * Категории с тонкой детализацией для точного соответствия:
- * 9-10, 10-11, 11-12, 12-13, 13-14, 14-15, 15-16, 16-17, 17-18, 18+
+export type AgeCategoryId = 
+  | "9-10" | "10-11" | "11-12" | "12-13" | "13-14" | "14-15" | "15-16" | "16-17" | "17-18" 
+  | "18-19" | "19-20" | "20-21" | "21-22" | "22-23" | "23-24" | "24-25" | "25-26" | "26-27"
+  | "27-28" | "28-29" | "29-30" | "30-31" | "31-32" | "32-33" | "33-34" | "34-35" | "35-36"
+  | "36-37" | "37-38" | "38-39" | "39-40" | "40-41" | "41-42" | "42-43" | "43-44" | "44-45"
+  | "45+";
+
+/** Возрастная категория для отображения; вне диапазонов — null
+ * Для возрастов 9-17 лет: категория определяется как "N-(N+1)" где N - возраст бойца
+ * Для возрастов 18-45 лет: категория определяется как "N-(N+1)" где N - возраст бойца
+ * Для возраста 45+: категория "45+"
  */
 export function getAgeCategory(age: number): AgeCategoryId | null {
-  if (age >= 9 && age < 11) return "9-10";
-  if (age >= 10 && age < 12) return "10-11";
-  if (age >= 11 && age < 13) return "11-12";
-  if (age >= 12 && age < 14) return "12-13";
-  if (age >= 13 && age < 15) return "13-14";
-  if (age >= 14 && age < 16) return "14-15";
-  if (age >= 15 && age < 17) return "15-16";
-  if (age >= 16 && age < 18) return "16-17";
-  if (age >= 17 && age < 19) return "17-18";
-  if (age >= 18 && age <= 50) return "18+";
+  if (age < MIN_AGE || age > MAX_AGE) return null;
+  
+  // Для возрастов 9-44: категория "N-(N+1)"
+  if (age >= 9 && age < 45) {
+    return `${age}-${age + 1}` as AgeCategoryId;
+  }
+  
+  // Для возраста 45+: категория "45+"
+  if (age >= 45) {
+    return "45+" as AgeCategoryId;
+  }
+  
   return null;
+}
+
+/**
+ * Проверка возможности создания пары по возрастному критерию
+ * 
+ * Правила:
+ * 1. Для возрастов 9-17 лет: разрешены пары только с разницей не более 1 года
+ *    (9-9, 9-10, 10-10, 10-11, 11-11, 11-12, ..., 16-16, 16-17, 17-17)
+ * 
+ * 2. Для людей 18 лет и старше:
+ *    - Они могут быть в паре с людьми от 17 лет и старше
+ *    - Максимальный возраст партнёра — до 45 лет
+ *    - Допускаются любые комбинации в диапазоне 17-45 лет
+ */
+export function canPairByAge(ageA: number, ageB: number): boolean {
+  // Оба должны быть в допустимом диапазоне (9-50)
+  if (ageA < MIN_AGE || ageA > MAX_AGE || ageB < MIN_AGE || ageB > MAX_AGE) {
+    return false;
+  }
+  
+  // Если оба в диапазоне 9-17 лет: разница не более 1 года
+  if (ageA <= 17 && ageB <= 17) {
+    return Math.abs(ageA - ageB) <= 1;
+  }
+  
+  // Если обоим 18+ лет: могут pairing с 17 до 45 лет
+  if (ageA >= 18 && ageB >= 18) {
+    // Оба должны быть в диапазоне 17-45
+    return ageA <= 45 && ageB <= 45;
+  }
+  
+  // Смешанные пары (один 17, другой 18+):
+  // 17-летний может pairing с 18+ (так как 18+ могут pairing с 17+)
+  // Но 18+ должен быть <= 45
+  if ((ageA === 17 && ageB >= 18) || (ageB === 17 && ageA >= 18)) {
+    const adultAge = ageA >= 18 ? ageA : ageB;
+    return adultAge <= 45;
+  }
+  
+  return false;
 }
 
 function canPair(
@@ -31,9 +84,9 @@ function canPair(
   fightHistory?: FightHistory[],
   allowRematches: boolean = false
 ): boolean {
-  const catA = getAgeCategory(a.age);
-  const catB = getAgeCategory(b.age);
-  if (!catA || !catB || catA !== catB) return false;
+  // Проверка возраста по новым правилам
+  if (!canPairByAge(a.age, b.age)) return false;
+  
   /** В паре должны быть разные клубы (после нормализации названия). */
   if (normalizeClubName(a.club) === normalizeClubName(b.club)) return false;
   if (normalizeClubName(a.club).length === 0 || normalizeClubName(b.club).length === 0) {
@@ -174,18 +227,25 @@ export function diagnosePairing(
   // Проверим все пары
   for (let i = 0; i < apps.length; i++) {
     const a = apps[i];
-    const catA = getAgeCategory(a.age);
     
-    if (!catA) {
+    // Считаем заявки с некорректным возрастом
+    if (!getAgeCategory(a.age)) {
       invalidAgeCount++;
       continue;
     }
 
     for (let j = i + 1; j < apps.length; j++) {
       const b = apps[j];
-      const catB = getAgeCategory(b.age);
       
-      if (!catB || catA !== catB) continue;
+      // Считаем заявки с некорректным возрастом
+      if (!getAgeCategory(b.age)) {
+        continue;
+      }
+      
+      // Проверяем возрастную совместимость
+      if (!canPairByAge(a.age, b.age)) {
+        continue;
+      }
       
       if (normalizeClubName(a.club) === normalizeClubName(b.club)) {
         sameClubes++;
