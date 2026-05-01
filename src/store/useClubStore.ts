@@ -5,6 +5,11 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { initialMatches } from "@/data/initial-matches";
 import type { RegistrationApplication, RingMatch, FightHistory, FightResultRecord } from "@/types";
 import { createFightHistoryFromMatch } from "@/lib/fight-history";
+import { 
+  addApplicationToSupabase, 
+  getApplicationsForEvent, 
+  getAllApplications 
+} from "@/lib/supabase/services";
 
 /**
  * Состояние клуба: заявки по событиям, пары (задаёт администратор / демо-данные),

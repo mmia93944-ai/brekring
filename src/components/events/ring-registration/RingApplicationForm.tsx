@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
-import { useClubStore } from "@/store/useClubStore";
+import { useApplications } from "@/hooks/useApplications";
 import type { ContactChannel } from "@/types";
 import { parsePositiveInt } from "@/lib/validators";
 
@@ -25,7 +25,7 @@ export function RingApplicationForm({
   contact,
   onCompleted,
 }: RingApplicationFormProps) {
-  const addApplication = useClubStore((s) => s.addApplication);
+  const { addApplication, isLoading, error: supabaseError } = useApplications();
 
   const [fullName, setFullName] = React.useState("");
   const [age, setAge] = React.useState("");
@@ -37,8 +37,17 @@ export function RingApplicationForm({
   const [fightsTotal, setFightsTotal] = React.useState("0");
   const [winsTotal, setWinsTotal] = React.useState("0");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    // Show Supabase error if any
+    if (supabaseError) {
+      toast({
+        title: "Ошибка синхронизации",
+        description: supabaseError,
+        variant: "destructive",
+      });
+    }
 
     const name = fullName.trim();
     if (name.length < 3) {
@@ -102,7 +111,8 @@ export function RingApplicationForm({
       return;
     }
 
-    addApplication({
+    // Add application with Supabase sync
+    await addApplication({
       eventId,
       contactChannel,
       contact,
@@ -118,7 +128,8 @@ export function RingApplicationForm({
     });
 
     toast({
-      title: "Заявка успешно принята!",
+      title: "Zаявка успешно принята!",
+      description: "Данные сохранены в базе.",
       variant: "success",
     });
 
@@ -237,8 +248,8 @@ export function RingApplicationForm({
         </div>
       </div>
 
-      <Button type="submit" size="lg" className="w-full">
-        Подать заявку
+      <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+        {isLoading ? "Отправка..." : "Подать заявку"}
       </Button>
     </form>
   );
