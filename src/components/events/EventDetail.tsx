@@ -11,6 +11,8 @@ import {
   Swords,
   Users,
   Wallet,
+  CheckCircle2,
+  LogOut,
 } from "lucide-react";
 import type { OpenRingEvent } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,8 @@ import {
   formatExperience,
   formatWinsFights,
 } from "@/lib/format-application";
+import { useAuth } from "@/store/auth-store";
+import { RegistrationModal, LoginModal } from "@/components/auth";
 
 type EventDetailProps = {
   event: OpenRingEvent;
@@ -41,7 +45,10 @@ const PANEL_SCROLL =
  */
 export function EventDetail({ event }: EventDetailProps) {
   const [open, setOpen] = useState(false);
+  const [showRegistration, setShowRegistration] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
 
+  const { isAuthenticated, user, logout } = useAuth();
   const allApplications = useClubStore((s) => s.applications);
   const allMatches = useClubStore((s) => s.matches);
 
@@ -53,6 +60,15 @@ export function EventDetail({ event }: EventDetailProps) {
     () => selectMatchesForEvent(allMatches, event.id),
     [allMatches, event.id]
   );
+
+  function handleParticipateClick() {
+    if (!isAuthenticated) {
+      // Открываем модалку регистрации
+      setShowRegistration(true);
+      return;
+    }
+    setOpen(true);
+  }
 
   return (
     <article className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -137,6 +153,55 @@ export function EventDetail({ event }: EventDetailProps) {
             </ul>
           </div>
 
+          {/* Статус аутентификации */}
+          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4">
+            {isAuthenticated ? (
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20">
+                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Вы авторизованы</p>
+                  <p className="text-xs text-muted-foreground">
+                    {user?.phone.replace(/(\+7)(\d{3})(\d{3})(\d{2})(\d{2})/, "$1 ($2) $3-$4-$5")}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+                  <Users className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Гость</p>
+                  <p className="text-xs text-muted-foreground">
+                    Войдите для участия в ринге
+                  </p>
+                </div>
+              </div>
+            )}
+            {isAuthenticated ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={logout}
+                className="gap-2"
+              >
+                <LogOut className="h-4 w-4" />
+                Выйти
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowLogin(true)}
+                className="gap-2"
+              >
+                Войти
+              </Button>
+            )}
+          </div>
+
           <p className="text-sm text-muted-foreground">
             Нажмите на кнопку «Подать заявку» и покажите свой бокс!
           </p>
@@ -144,10 +209,10 @@ export function EventDetail({ event }: EventDetailProps) {
           <Button
             size="lg"
             className="w-full text-base sm:w-auto"
-            onClick={() => setOpen(true)}
+            onClick={handleParticipateClick}
             type="button"
           >
-            Подать заявку
+            {isAuthenticated ? "Подать заявку" : "Войти и участвовать"}
           </Button>
 
           {open ? (
@@ -158,6 +223,26 @@ export function EventDetail({ event }: EventDetailProps) {
               eventId={event.id}
               eventTitle={event.title}
               eventDateLabel={event.dateLabel}
+            />
+          ) : null}
+
+          {showRegistration ? (
+            <RegistrationModal
+              open
+              onOpenChange={setShowRegistration}
+              onSuccess={() => setOpen(true)}
+            />
+          ) : null}
+
+          {showLogin ? (
+            <LoginModal
+              open
+              onOpenChange={setShowLogin}
+              onSuccess={() => setOpen(true)}
+              onRequestRegister={() => {
+                setShowLogin(false);
+                setShowRegistration(true);
+              }}
             />
           ) : null}
 

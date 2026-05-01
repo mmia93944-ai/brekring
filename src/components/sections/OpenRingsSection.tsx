@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { openRingEvents } from "@/data/events";
 import { EventCard } from "@/components/events/EventCard";
 import { Button } from "@/components/ui/button";
+import { RegistrationModal, LoginModal } from "@/components/auth";
 
 type OpenRingsSectionProps = {
   limit?: number;
@@ -19,6 +23,16 @@ export function OpenRingsSection({
   id = "open-rings",
 }: OpenRingsSectionProps) {
   const events = limit ? openRingEvents.slice(0, limit) : openRingEvents;
+  const [showRegistration, setShowRegistration] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+
+  function handleRequestAuth(type: "login" | "register") {
+    if (type === "register") {
+      setShowRegistration(true);
+    } else {
+      setShowLogin(true);
+    }
+  }
 
   return (
     <section
@@ -50,10 +64,28 @@ export function OpenRingsSection({
 
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
           {events.map((event, i) => (
-            <EventCard key={event.id} event={event} index={i} />
+            <EventCard key={event.id} event={event} index={i} onRequestAuth={handleRequestAuth} />
           ))}
         </div>
       </div>
+
+      {showRegistration ? (
+        <RegistrationModal
+          open
+          onOpenChange={setShowRegistration}
+        />
+      ) : null}
+
+      {showLogin ? (
+        <LoginModal
+          open
+          onOpenChange={setShowLogin}
+          onRequestRegister={() => {
+            setShowLogin(false);
+            setShowRegistration(true);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

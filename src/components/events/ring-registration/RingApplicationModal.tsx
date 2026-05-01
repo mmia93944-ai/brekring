@@ -19,6 +19,7 @@ import {
 } from "@/lib/phone-mask";
 import { isValidEmail, isValidVerificationCode } from "@/lib/validators";
 import type { ContactChannel } from "@/types";
+import { useAuth } from "@/store/auth-store";
 import { ContactStep } from "./ContactStep";
 import { CodeStep } from "./CodeStep";
 import { RingApplicationForm } from "./RingApplicationForm";
@@ -44,6 +45,7 @@ export function RingApplicationModal({
   eventTitle,
   eventDateLabel,
 }: RingApplicationModalProps) {
+  const { isAuthenticated, user } = useAuth();
   const [step, setStep] = React.useState<Step>("contact");
   const [channel, setChannel] = React.useState<ContactChannel>("phone");
   const [phoneNational, setPhoneNational] = React.useState("");
@@ -52,6 +54,13 @@ export function RingApplicationModal({
   const [secondsLeft, setSecondsLeft] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
 
+  // Если пользователь авторизован, сразу переходим к форме (пропускаем подтверждение телефона)
+  React.useEffect(() => {
+    if (open && isAuthenticated && user) {
+      setStep("form");
+    }
+  }, [open, isAuthenticated, user]);
+
   /**
    * Сброс только при открытии (false → true), иначе setState в цикле с Dialog
    * не вызывается на каждом рендере при open === true.
@@ -59,7 +68,11 @@ export function RingApplicationModal({
   const wasOpenRef = React.useRef(false);
   React.useEffect(() => {
     if (open && !wasOpenRef.current) {
-      setStep("contact");
+      if (isAuthenticated && user) {
+        setStep("form");
+      } else {
+        setStep("contact");
+      }
       setChannel("phone");
       setPhoneNational("");
       setEmail("");
@@ -68,7 +81,7 @@ export function RingApplicationModal({
       setBusy(false);
     }
     wasOpenRef.current = open;
-  }, [open]);
+  }, [open, isAuthenticated, user]);
 
   /**
    * Таймер только пока модалка открыта и показан шаг кода — иначе тикает в фоне
@@ -231,11 +244,11 @@ export function RingApplicationModal({
           />
         )}
 
-        {step === "form" && contact && (
+        {step === "form" && (
           <RingApplicationForm
             eventId={eventId}
-            contactChannel={contact.channel}
-            contact={contact.value}
+            contactChannel={isAuthenticated && user ? "phone" : contact?.channel || "phone"}
+            contact={isAuthenticated && user ? user.phone : contact?.value || ""}
             onCompleted={() => onOpenChange(false)}
           />
         )}

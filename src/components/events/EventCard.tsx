@@ -15,18 +15,32 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/store/auth-store";
 
 type EventCardProps = {
   event: OpenRingEvent;
   index?: number;
   className?: string;
+  onRequestAuth?: (type: "login" | "register") => void;
 };
 
 /**
  * Карточка события для сетки «Открытые ринги»: дата, баннер, краткий текст.
  */
-export function EventCard({ event, index = 0, className }: EventCardProps) {
+export function EventCard({ event, index = 0, className, onRequestAuth }: EventCardProps) {
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
+
+  function handleParticipateClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      // Открываем модалку регистрации/входа
+      onRequestAuth?.("register");
+      return;
+    }
+    // Переходим на страницу события
+    router.push(`/events/${event.id}`);
+  }
 
   return (
     <motion.div
