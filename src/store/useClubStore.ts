@@ -25,6 +25,8 @@ type ClubState = {
   addApplication: (
     payload: Omit<RegistrationApplication, "id" | "createdAt">
   ) => void;
+  /** Установить все заявки (для синхронизации с базой данных) */
+  setApplications: (applications: RegistrationApplication[]) => void;
   /** Заменить все пары по событию (авто- и ручной подбор) */
   replaceMatchesForEvent: (eventId: string, matches: RingMatch[]) => void;
   /** Обновить матч (например, результат после записи боя) */
@@ -66,6 +68,9 @@ export const useClubStore = create<ClubState>()(
           applications: [app, ...state.applications],
         }));
       },
+
+      setApplications: (newApplications) =>
+        set({ applications: newApplications }),
 
       replaceMatchesForEvent: (eventId, matches) =>
         set((state) => ({

@@ -17,19 +17,81 @@ export function useApplications() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSupabaseEnabled, setIsSupabaseEnabled] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   // Local state from Zustand store
   const applications = useClubStore((state) => state.applications);
+  const setApplications = useClubStore((state) => state.setApplications);
   const addApplication = useClubStore((state) => state.addApplication);
+  const storeSet = useClubStore((state) => state.setApplications);
 
-  // Check if Supabase is configured
+  /**
+   * Load all applications from Supabase and update local state
+   */
+  const loadAllApplicationsFromSupabase = useCallback(async () => {
+    if (!isSupabaseEnabled) {
+      return [];
+    }
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const apps = await getAllApplications();
+      // Update the store with data from Supabase
+      setApplications(apps);
+      return apps;
+    } catch (err) {
+      console.error('Error loading from Supabase:', err);
+      setError('Failed to load from database');
+      return [];
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isSupabaseEnabled, setApplications]);
+
+  /**
+   * Load applications from Supabase for a specific event and update local state
+   * This can be called to refresh data from the database
+   */
+  const loadApplicationsFromSupabase = useCallback(async (eventId: string) => {
+    if (!isSupabaseEnabled) {
+      return [];
+    }
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const apps = await getApplicationsForEvent(eventId);
+      // Update store with loaded applications (merge with existing)
+      if (apps.length > 0) {
+        const otherApps = applications.filter(a => a.eventId !== eventId);
+        storeSet([...otherApps, ...apps]);
+      }
+      return apps;
+    } catch (err) {
+      console.error('Error loading from Supabase:', err);
+      setError('Failed to load from database');
+      return [];
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isSupabaseEnabled, applications, storeSet]);
+
+  // Check if Supabase is configured and load data on mount
   useEffect(() => {
     const isConfigured = !!(
       process.env.NEXT_PUBLIC_SUPABASE_URL && 
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
     setIsSupabaseEnabled(isConfigured);
-  }, []);
+    
+    // Load applications from Supabase on mount if enabled
+    if (isConfigured && !isInitialized) {
+      loadAllApplicationsFromSupabase().then(() => {
+        setIsInitialized(true);
+      });
+    }
+  }, [isInitialized, loadAllApplicationsFromSupabase]);
 
   /**
    * Add application with Supabase sync
@@ -62,51 +124,6 @@ export function useApplications() {
       setIsLoading(false);
     }
   }, [addApplication, isSupabaseEnabled]);
-
-  /**
-   * Load applications from Supabase for a specific event
-   * This can be called to refresh data from the database
-   */
-  const loadApplicationsFromSupabase = useCallback(async (eventId: string) => {
-    if (!isSupabaseEnabled) {
-      return [];
-    }
-
-    setIsLoading(true);
-    setError(null);
-    try {
-      const apps = await getApplicationsForEvent(eventId);
-      return apps;
-    } catch (err) {
-      console.error('Error loading from Supabase:', err);
-      setError('Failed to load from database');
-      return [];
-    } finally {
-      setIsLoading(false);
-    }
-  }, [isSupabaseEnabled]);
-
-  /**
-   * Load all applications from Supabase
-   */
-  const loadAllApplicationsFromSupabase = useCallback(async () => {
-    if (!isSupabaseEnabled) {
-      return [];
-    }
-
-    setIsLoading(true);
-    setError(null);
-    try {
-      const apps = await getAllApplications();
-      return apps;
-    } catch (err) {
-      console.error('Error loading from Supabase:', err);
-      setError('Failed to load from database');
-      return [];
-    } finally {
-      setIsLoading(false);
-    }
-  }, [isSupabaseEnabled]);
 
   return {
     // State
