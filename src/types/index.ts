@@ -4,6 +4,10 @@ export type MatchResult = "red" | "blue" | "draw" | null;
 export type Corner = {
   fullName: string;
   club: string;
+  age?: number;
+  weightKg?: number;
+  fightsTotal?: number;
+  winsTotal?: number;
 };
 
 /** Способ победы в боксе */
